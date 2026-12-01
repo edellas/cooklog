@@ -67,6 +67,21 @@ Dati raccolti dall'utente con Google Public DNS (`dns.google`) e con il Web Whoi
   | `161.97.161.90` (archivia.donnapaola.it) | `vmi2243434.contaboserver.net` | 161.97.160.0/20, `CONTABO` / Contabo GmbH, ASSIGNED PA, DE |
 
   Lo stesso tipo di hosting è coerente con un unico fornitore, ma resta un indizio debole: Contabo è un provider VPS molto diffuso. [I] Il numero di VM più alto (`vmi2243434` contro `vmi1164213`) fa pensare che la VM di DonnaPaola sia stata creata dopo. [H] Il seriale SOA `2026060103` indica un'ultima modifica della zona DNS di `archivia.donnapaola.it` il 01/06/2026. [I]
+- **Certificate Transparency (crt.sh, dati incollati dall'utente):** [V]
+
+  | Host | Certificati | Periodi |
+  |---|---|---|
+  | `medinet.it` | Thawte EV (DigiCert), multi-SAN | 2023-07 → 2026-09-04 |
+  | ↳ SAN storici | `www`, `mail`, `webmail` (2023-07); `clinic`, `kvmed`, **`biblio`** (2023-10 → 2025-08); **`demo`** (dal 2025-09, al posto di `biblio`) | |
+  | `kv.medinet.it` | ZeroSSL DV (90 gg) | 2023-06 → 2023-09 |
+  | `archive.fondazioneilmc.it` | ZeroSSL DV (90 gg) | 2025-10-17 → 2026-01-15; 2026-05-16 → **2026-08-14** |
+  | `archivia.donnapaola.it` | ZeroSSL DV (90 gg) poi Sectigo DV (annuale, anche `www.`) | ZeroSSL 2024-11-28 → 2025-05-28; Sectigo 2025-06-09 → **2026-12-20** |
+
+  Lettura:
+  - Medinetwork ha più applicazioni sotto il proprio dominio: `clinic.` (gestionale clinico, coerente con il nome "Medi…"), `kvmed.`/`kv.`, **`biblio.`** (2023–2025) e **`demo.`** (dal 09/2025). `biblio.` è il candidato più probabile per un prodotto biblioteca/archivio, forse un precursore di Archiviat; `demo.` potrebbe essere un'istanza dimostrativa. [I]
+  - **Cronologia:** `archivia.donnapaola.it` ha certificati dal 28/11/2024; `archive.fondazioneilmc.it` dal 17/10/2025. DonnaPaola è quindi online da prima. [V]
+  - **Stesso strumento di rinnovo:** l'archivio ILMC, `kv.medinet.it` e, all'inizio, l'archivio DonnaPaola usano certificati ZeroSSL di 90 giorni, la CA predefinita di `acme.sh`. È compatibile con lo stesso amministratore e gli stessi script; DonnaPaola è poi passata a Sectigo annuale, il tipo di certificato venduto da Aruba, coerente con il DNS su Technorail/Aruba. Indizio moderato, non prova. [I]
+  - **Interruzioni:** per `archive.fondazioneilmc.it` non risultano certificati tra il 15/01/2026 e il 16/05/2026, né dopo il 14/08/2026. Anche il certificato di `medinet.it` è scaduto il 04/09/2026. Al 01/12/2026 l'archivio ILMC probabilmente presenta un certificato scaduto o non valido: [I] è coerente con "non ancora accessibile al pubblico, ci stiamo lavorando" (ILMC, 13/08/2026). Si verifica aprendo il sito nel browser.
 - La stessa coppia registrar/nameserver (Register.it) per `fondazioneilmc.it` e `lacasadelfuorilegge.it` **non** indica un fornitore comune: è il registrar più diffuso, e ciascun ente ha registrato il dominio a nome proprio. [I] La pista "Casa del Fuorilegge ↔ ILMC" non trova riscontro.
 
 ---
