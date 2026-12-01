@@ -1,0 +1,199 @@
+# Archiviat (Medinetwork): ricerca Swagger/OpenAPI, API e architettura
+
+Data: 2026-12-01
+Ambito: `archive.fondazioneilmc.it`, `archivia.donnapaola.it`
+Metodo: solo fonti pubbliche, nessuna scansione, nessuna enumerazione di percorsi, nessun tentativo di accesso autenticato.
+
+Legenda di certezza:
+- **[V] Verificato**: osservato direttamente o riportato esplicitamente da una fonte citata.
+- **[I] Inferenza**: deduzione ragionata da fatti verificati.
+- **[H] Ipotesi**: plausibile ma senza evidenza; da verificare.
+
+---
+
+## 0. Limiti della ricerca (da leggere per primi)
+
+Questa sessione gira in un container con rete limitata da una policy di uscita. Ecco i risultati degli accessi tentati:
+
+| Risorsa | Esito | Dettaglio |
+|---|---|---|
+| `https://archive.fondazioneilmc.it/` | Bloccato | Il proxy di uscita risponde `HTTP 403` (host non consentito). WebFetch: `getaddrinfo ENOTFOUND`. |
+| `https://archivia.donnapaola.it/` | Bloccato | Stesso esito. |
+| `www.fondazioneilmc.it`, `www.donnapaola.it` | Bloccati | Stesso esito. |
+| `www.medinet.it` (sito del produttore) | Bloccato | `403` dal proxy, `ENOTFOUND` da WebFetch. |
+| `web.archive.org` (Wayback Machine) | Non raggiungibile | Connessione resettata in fase TLS (curl 35); WebFetch: "unable to fetch". |
+| `crt.sh`, ricerca NuGet (`azuresearch-usnc.nuget.org`) | Bloccati | `403` dal proxy. |
+| `api.nuget.org` (flat container) | Raggiungibile | Usato per verificare ID di pacchetto esatti. |
+| `registry.npmjs.org` | Raggiungibile | Usato per la ricerca di pacchetti. |
+| `github.com` (pagine profilo, via WebFetch) | Raggiungibile | Usato. |
+| API GitHub (ricerca codice/repository) | Parziale | La ricerca globale funziona; gli endpoint `users/*` e i filtri `user:` sono negati da questa sessione. |
+| Motore di ricerca web | Raggiungibile | Ha restituito estratti di pagine indicizzate. |
+
+Ho proposto un ambiente con accesso a questi soli host; la proposta è stata rifiutata e non l'ho ripresentata.
+
+**Conseguenza:** non ho potuto leggere direttamente l'HTML, le intestazioni HTTP o i bundle JS delle due installazioni. Le Fasi 2–5 restano quindi in larga parte **non verificabili** da qui. Riporto solo ciò che le fonti indirette dimostrano e, per il resto, un piano di verifica preciso (§7).
+
+---
+
+## 1. Swagger/OpenAPI: risultato
+
+**Esito: nessuna documentazione Swagger/OpenAPI di Archiviat individuata in fonti pubbliche. [V]**
+
+Fonti verificate, tutte con esito negativo:
+
+| Fonte | Ricerca | Risultato |
+|---|---|---|
+| Motore di ricerca | `"Archiviat"`, `"Archiviat" Medinetwork`, `"Archiviat" software archivio`, `site:archive.fondazioneilmc.it`, `site:archivia.donnapaola.it`, `"Archiviat" login …` | Nessuna pagina del prodotto, delle due installazioni o di file `swagger.json`/`openapi.*` indicizzati. |
+| Ricerca codice GitHub | `"donnapaola.it"`, `archivia.donnapaola`, `Archiviat Medinetwork` | 0 risultati. |
+| Ricerca codice GitHub | `fondazioneilmc` | 2 risultati, entrambi in `cirosantilli/expired-domain-names-by-day-2020` (liste di domini scaduti, non pertinenti). |
+| Ricerca codice GitHub | `archiviat swagger` | Solo falsi positivi ("archiviato" in file di localizzazione italiani; SDK Swagger di ARXivar, prodotto diverso). |
+| NuGet (ID esatti) | `archiviat`, `medinetwork`, `medinetwork.archiviat`, `archiviat.core`, `archiviat.api`, `archivia` | Tutti `404`: nessun pacchetto pubblico con questi ID. |
+| npm | `archiviat`, `medinetwork` | 0 pacchetti. |
+
+**Perché non è disponibile, per quanto si può dire:**
+- Non esiste una specifica OpenAPI pubblicata o indicizzata da motori di ricerca o GitHub. [V]
+- Non esiste un SDK/pacchetto pubblico che ne derivi (NuGet/npm). [V]
+- Se Swagger UI è esposto sulle istanze, non è linkato da pagine indicizzate e non ho potuto verificarlo direttamente. [V per il limite; nessuna conclusione sull'esistenza]
+- Per prodotti gestionali verticali di piccole software house è frequente che la UI di Swagger sia attiva solo in ambiente di sviluppo (per esempio `app.UseSwagger()` dentro `if (env.IsDevelopment())`) oppure non sia proprio presente. [H, nessuna evidenza specifica per Archiviat]
+
+**Non ho dedotto né indicato percorsi "standard"** (`/swagger`, `/swagger/v1/swagger.json`, `/openapi/v1.json`, `/scalar`, ecc.) come esistenti: non ce n'è evidenza.
+
+---
+
+## 2. Produttore e prodotto
+
+### 2.1 Medinetwork
+
+| Fatto | Certezza | Fonte |
+|---|---|---|
+| Esiste **MediNetwork Informatica S.r.l.**, Gravina in Puglia (BA), P.IVA 05061480728, e-mail `info@medinet.it`. | [V] | [medinet.it](http://www.medinet.it/) (estratto indicizzato); [amministrazionicomunali.it](https://www.amministrazionicomunali.it/puglia/gravina-in-puglia/medinetwork-informatica-societa-a-responsabilita-limitata) |
+| Sito ufficiale: `www.medinet.it`, che nell'estratto indicizzato risulta "in costruzione". | [V] (estratto); non letto direttamente | Risultato di ricerca "MediNetwork Informatica S.r.l. - Home Page" |
+| Fondata nel 1997; attività: produzione di software (programmazione informatica). | [V] | [Creditsafe](https://www.creditsafe.com/business-index/it-it/company/medinetwork-informatica-societa-a-responsabilita-limitata-it01838454) |
+| Iscritta al MePA, con un lotto "licenze software" aggiudicato il 20/03/2023. Due indirizzi diversi nelle fonti: C.so Vittorio Emanuele 14 oppure Via Roma 7. | [V] | amministrazionicomunali.it |
+| Account GitHub `medinetwork`: esiste, 0 repository pubblici, nessun profilo compilato. | [V] | https://github.com/medinetwork |
+| Account GitHub `Archiviatech`: esiste, 0 repository pubblici, nessun profilo compilato. Nessun legame dimostrabile con Medinetwork. | [V] esistenza; legame [H] | https://github.com/Archiviatech |
+| Nessun repository GitHub/GitLab pubblico, pacchetto NuGet, manuale tecnico, demo pubblica o specifica OpenAPI trovati. | [V] (negativo, entro le fonti consultate) | §1 |
+
+**Omonimi da non confondere** [V]:
+- *Medis Italia* (Ferentino), con il suo prodotto "MediNet" per centri diagnostici ([medisitalia.it](https://www.medisitalia.it/)).
+- *Medinet Srl* (Milano, dispositivi medici).
+- *Medinet* australiana, Medinet BC (Canada), Medinet Schema (Svezia).
+- I repository GitHub `rakin134430/medinetwork` e `yasuoh442-create/medinetwork` (progetti didattici e cliniche, non pertinenti).
+
+### 2.2 "Archiviat" e "Archivia": distinzione dei nomi
+
+| Nome | Cos'è | Certezza | Fonte |
+|---|---|---|---|
+| **Archiviat** | Nome del prodotto indicato nella richiesta. Non ho trovato alcuna fonte pubblica che lo citi. | [V] (assenza di fonti) | §1 |
+| **Archivia (DonnaPaola)** | Sezione/progetto della *DonnaPaola Arts Farm* (Altamura, BA), a cura di Laura Marchetti: "sistema digitale di catalogazione e consultazione" della cultura contadina della Murgia, con quattro macro-sezioni: antropologia visiva, narrativa e tradizioni orali, fotografica, **sonora**. Finanziato con l'avviso "Radici e Ali" (POR Puglia 2014–2020). | [V] | [artsfarm.donnapaola.it](https://artsfarm.donnapaola.it/), [Chi siamo – Arts Farm](https://artsfarm.donnapaola.it/chi-siamo/), [Artribune](https://www.artribune.com/arti-visive/arte-contemporanea/2022/05/donnapaola-arts-farm-puglia/), [segnonline](https://segnonline.it/donnapaola-arts-farm/), [BariToday](https://www.baritoday.it/social/arts-farm-donnapaola-polo-culturale-nel-cuore-della-murgia.html) |
+| *Archivia* (Roma) | Biblioteca/archivio femminista della Casa Internazionale delle Donne. **Non correlato.** | [V] | [Aspectus, Sinagra 2025](https://aspectus.york.ac.uk/Issues/issue-vii-2025/article-elena-sinagra) |
+| *ARCHIVIA Medicals* (Brasile) | Certificazione di cartelle cliniche. **Non correlato.** | [V] | [archivia.com.br](https://www.archivia.com.br/) |
+| *ARXivar* (Able Tech) | Gestione documentale con SDK Swagger pubblico su GitHub (`Arxivar/Arxivar-Framework`). **Prodotto diverso**; da non confondere nei risultati di ricerca. | [V] | GitHub |
+
+Inferenze sul legame produttore ↔ installazioni:
+- `archivia.donnapaola.it` è con ogni probabilità il front-end di consultazione del progetto "Archivia" della DonnaPaola Arts Farm. [I] Il nome del sottodominio coincide con quello del progetto.
+- Il fatto che Medinetwork sia il fornitore è **geograficamente plausibile** [I]: Medinetwork ha sede a Gravina in Puglia, DonnaPaola è ad Altamura (comune confinante) e la Fondazione ILMC è a Barletta (stessa area). **Nessuna fonte pubblica trovata lo conferma** per nessuna delle due installazioni. [V per l'assenza]
+
+---
+
+## 3. Endpoint individuati
+
+**Nessun endpoint verificato.** [V]
+
+| URL | Metodo | Parametri | Risposta | Autenticazione | Fonte | Certezza |
+|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — |
+
+Motivo: per individuare endpoint referenziati dal frontend servono l'HTML e i bundle JS/CSS delle istanze, oppure copie storiche (Wayback). Nessuna di queste risorse era raggiungibile (§0). Nessun estratto indicizzato contiene URL di API.
+
+---
+
+## 4. Architettura tecnica
+
+### Componenti confermati
+| Componente | Certezza | Fonte |
+|---|---|---|
+| Esistenza dei due hostname (nominati nella richiesta). Raggiungibilità pubblica e risoluzione DNS **non** verificabili da qui. | [V] parziale | — |
+| Il sito istituzionale `www.fondazioneilmc.it` è distinto da `archive.fondazioneilmc.it` e ha URL del tipo `/post/<slug>`, `/en/…`, con titoli "top of page". | [V] (URL e titoli nei risultati di ricerca) | Risultati di ricerca |
+| `artsfarm.donnapaola.it` e `www.donnapaola.it` sono siti distinti da `archivia.donnapaola.it`. | [V] | Risultati di ricerca |
+
+### Inferenze
+- Il sito istituzionale ILMC ha un pattern di URL (`/post/…`, "top of page") tipico di un costruttore di siti hosted (es. Wix). È quindi un sistema separato dall'archivio sul sottodominio `archive.`. [I]
+- Il sito DonnaPaola e Arts Farm usa URL in stile WordPress (`/chi-siamo/`, slug lunghi). Anche qui l'archivio sul sottodominio è verosimilmente un'applicazione separata. [I]
+
+### Sconosciuti
+Stack server (ASP.NET Core o altro), versione, framework frontend (MVC/Razor, Blazor, SPA), libreria OpenAPI (Swashbuckle, NSwag, `Microsoft.AspNetCore.OpenApi`, Scalar), schema di autenticazione (cookie/Identity, JWT), hosting e CDN, storage dei media.
+
+Nessuna evidenza a favore di .NET. Le librerie nominate nella richiesta sono un'**ipotesi** da verificare (§7). [H]
+
+---
+
+## 5. Gestione multimediale
+
+| Aspetto | Stato | Note e fonte |
+|---|---|---|
+| Contenuti audio previsti | [V] lato contenuti | DonnaPaola/Archivia ha una "sezione sonora" (fonti Arts Farm). ILMC conserva registrazioni audio e video (27 CD, centinaia di ore di interviste), da [fondazioneilmc.it/en/archivio](https://www.fondazioneilmc.it/en/archivio). |
+| Accesso ai media ILMC | [V] parziale | La Bibliomediateca indica "consultazione su prenotazione" in sala e postazioni digitali ([fondazioneilmc.it/bibliomediateca](https://www.fondazioneilmc.it/bibliomediateca)). Per la Collezione Pacifici, digitalizzata da Studio Sorriso (Bari) con backup su hard disk, l'accesso dal sito web è "previsto", non confermato ([barlettalive.it, 31/07/2026](https://barlettalive.it/2026/07/31/la-fondazione-ilmc-di-barletta-conclude-la-digitalizzazione-della-collezione-emanuele-pacifici/)). |
+| Accesso ai media DonnaPaola | [V] come intenzione dichiarata | I materiali sarebbero stati "resi consultabili nella torre tecnologica", la sede informatica dell'Archivio dei saperi dell'Alta Murgia (fonti Arts Farm 2022–2024). Ciò suggerisce una consultazione anche in loco, non necessariamente pubblica online. [I] |
+| Endpoint HTTP dedicati, streaming o download, Range/206, HLS/DASH | **Sconosciuto** | Nessuna evidenza. |
+| PDF e immagini (visualizzatore, IIIF, pdf.js, ecc.) | **Sconosciuto** | Nessuna evidenza. |
+| Servizi esterni (CDN, storage cloud, YouTube/Vimeo, SoundCloud) | **Sconosciuto** | Nessuna evidenza. |
+
+---
+
+## 6. Confronto tra le installazioni
+
+| Criterio | `archive.fondazioneilmc.it` | `archivia.donnapaola.it` | Evidenza |
+|---|---|---|---|
+| Stesso prodotto | Non verificabile | Non verificabile | Nessuna fonte pubblica attribuisce né l'una né l'altra a Medinetwork/Archiviat. |
+| Stessa versione | Non verificabile | Non verificabile | — |
+| Stesse librerie | Non verificabile | Non verificabile | — |
+| Stessa struttura applicativa | Non verificabile | Non verificabile | — |
+| Differenze nella pubblicazione delle API | Non verificabile | Non verificabile | — |
+| Contesto | Fondazione ILMC, Barletta: musica concentrazionaria 1933–1953. Partiture, documenti, audio e video. | DonnaPaola Arts Farm, Altamura: cultura rurale della Murgia. Sezioni visiva, orale, foto e sonora. | [V] |
+| Vicinanza geografica al produttore | ~60 km da Gravina | Confinante con Gravina | [V] località; legame commerciale [H] |
+
+Unico punto in comune dimostrabile: entrambe sono istituzioni culturali dell'area di Bari/BAT con archivi multimediali che includono audio, e il nome del sottodominio richiama un archivio. [V] Il resto è [H].
+
+---
+
+## 7. Prossimi passi (verifiche mirate, non invasive)
+
+Tutte le verifiche seguenti sono **letture passive** di risorse che il sito serve a qualunque visitatore. Si possono fare da un normale browser oppure da questa sessione, se nell'ambiente vengono consentiti gli host `archive.fondazioneilmc.it`, `archivia.donnapaola.it`, `web.archive.org` (e facoltativamente `www.medinet.it`, `crt.sh`).
+
+**A. Identificazione dello stack (1 richiesta per host)**
+1. `GET /` e lettura delle intestazioni: `Server`, `X-Powered-By`, `X-AspNet-Version`, `X-AspNetMvc-Version`, `Set-Cookie` (nomi come `.AspNetCore.Antiforgery.*`, `.AspNetCore.Identity.Application`, `ASP.NET_SessionId`, `ARRAffinity` indicano rispettivamente ASP.NET Core, Identity, ASP.NET classico e Azure App Service).
+2. Sorgente HTML: `<meta name="generator">`, `__RequestVerificationToken`, `_framework/blazor.*.js`, `asp-append-version` (`?v=` su CSS/JS), footer con nome e versione del prodotto o credito "Medinetwork".
+3. `robots.txt`, `sitemap.xml`, `/.well-known/security.txt`: file pubblici per definizione, talvolta elencano percorsi API o di documentazione.
+
+**B. Ricerca della documentazione Swagger senza indovinare percorsi**
+4. Nei bundle JS caricati dalla home, cercare le stringhe `swagger`, `openapi`, `/api/`, `baseUrl`, `apiUrl`, `fetch(`, `axios`, `$.ajax`, `hubs/` (SignalR). Un percorso trovato qui è un **endpoint referenziato** con fonte verificabile.
+5. Aprire DevTools → Network durante la navigazione pubblica (ricerca, apertura di una scheda, riproduzione audio) e registrare URL, metodo, parametri, `Content-Type` e codice di ogni chiamata XHR/fetch. È la fonte più affidabile per §3.
+6. Solo se uno dei passi 2–5 cita un percorso di documentazione, richiederlo **una sola volta**. Un `302` verso il login **non** conferma che il percorso esista.
+
+**C. Multimedia**
+7. Durante la riproduzione di un audio pubblico, controllare in Network: URL del media (stesso host o CDN esterno), `Content-Type`, `Accept-Ranges: bytes` e risposte `206 Partial Content` (stream progressivo) oppure manifest `.m3u8`/`.mpd` (HLS/DASH). Controllare anche `Content-Disposition` (download vs inline).
+8. Per PDF e immagini: verificare se si usano pdf.js, un visualizzatore IIIF (`info.json`, Mirador, OpenSeadragon) o semplici `<img>`/`<embed>`.
+
+**D. Fonti storiche e di contesto**
+9. Wayback Machine, lista delle catture: `https://web.archive.org/cdx/search/cdx?url=<host>/*&fl=timestamp,original,mimetype,statuscode&collapse=urlkey`. Può rivelare JS, percorsi e versioni passate senza toccare il server.
+10. Certificate Transparency (`crt.sh/?q=%.fondazioneilmc.it` e `%.donnapaola.it`): altri sottodomini (es. `api.`, `media.`, `admin.`) e la data di attivazione.
+11. Record DNS (A/CNAME) dei due host: stesso IP o stesso provider indicherebbe la stessa infrastruttura del fornitore.
+
+**E. Canale diretto (il più rapido per ottenere la spec)**
+12. Chiedere a Medinetwork (`info@medinet.it`) la specifica OpenAPI o la documentazione API di Archiviat. Se si opera per conto di una delle due istituzioni, chiederla tramite l'ente cliente.
+13. Chiedere a Fondazione ILMC (`bibliomediateca@fondazioneilmc.it`) e a DonnaPaola (`info@donnapaola.it`) chi sia il fornitore della piattaforma e se esista un'API pubblica o un export (OAI-PMH, CSV, JSON).
+
+---
+
+## 8. Fonti consultate
+
+- MediNetwork Informatica S.r.l., Home Page (estratto indicizzato): http://www.medinet.it/
+- amministrazionicomunali.it, scheda Medinetwork: https://www.amministrazionicomunali.it/puglia/gravina-in-puglia/medinetwork-informatica-societa-a-responsabilita-limitata
+- Creditsafe, scheda Medinetwork: https://www.creditsafe.com/business-index/it-it/company/medinetwork-informatica-societa-a-responsabilita-limitata-it01838454
+- GitHub: https://github.com/medinetwork, https://github.com/Archiviatech
+- Fondazione ILMC: https://www.fondazioneilmc.it/en/archivio, https://www.fondazioneilmc.it/archivio, https://www.fondazioneilmc.it/bibliomediateca
+- Collezione Pacifici: https://barlettalive.it/2026/07/31/la-fondazione-ilmc-di-barletta-conclude-la-digitalizzazione-della-collezione-emanuele-pacifici/, https://www.fondazioneilmc.it/post/la-fondazione-ilmc-di-barletta-ha-concluso-la-digitalizzazione-della-collezione-emanuele-pacifici-t
+- DonnaPaola: https://www.donnapaola.it/en/, https://www.donnapaola.it/chi-siamo/
+- DonnaPaola Arts Farm / Archivia: https://artsfarm.donnapaola.it/, https://artsfarm.donnapaola.it/chi-siamo/, https://www.artribune.com/arti-visive/arte-contemporanea/2022/05/donnapaola-arts-farm-puglia/, https://segnonline.it/donnapaola-arts-farm/, https://www.baritoday.it/social/arts-farm-donnapaola-polo-culturale-nel-cuore-della-murgia.html
+- Omonimi: https://www.medisitalia.it/, https://www.archivia.com.br/, https://aspectus.york.ac.uk/Issues/issue-vii-2025/article-elena-sinagra
