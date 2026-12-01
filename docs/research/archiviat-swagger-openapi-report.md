@@ -35,6 +35,35 @@ Ho proposto un ambiente con accesso a questi soli host; la proposta è stata rif
 
 ---
 
+## 0-bis. Aggiornamento: evidenze DNS e WHOIS
+
+Dati raccolti dall'utente con Google Public DNS (`dns.google`) e con il Web Whois del Registro .it, il 01/12/2026, e incollati in sessione.
+
+### DNS
+| Nome | Record | Valore | Certezza |
+|---|---|---|---|
+| `archive.fondazioneilmc.it` | CNAME | `www.medinet.it.` (TTL 900) | [V] |
+| `www.medinet.it` | CNAME | `medinet.it.` | [V] |
+| `medinet.it` | A | `178.18.246.63` | [V] |
+| `archivia.donnapaola.it` | A | `161.97.161.90` (TTL 3600), nessun CNAME | [V] |
+| `archivia.donnapaola.it` | SOA (Authority) | `dns.technorail.com. hostmaster.archivia.donnapaola.it. 2026060103 …` | [V] |
+
+### WHOIS (.it)
+| Dominio | Registrante | Registrar / NS | Creazione |
+|---|---|---|---|
+| `fondazioneilmc.it` | Istituto di Letteratura Musicale Concentrazionaria (contatto: e-mail personale) | Register S.p.a. / ns1-2.register.it | 12/09/2016 |
+| `lacasadelfuorilegge.it` | Comune di Gravina in Puglia (PEC istituzionale) | Register S.p.a. / ns1-2.register.it | 11/11/2023 |
+| `archive.fondazioneilmc.it` | "Dominio Non Assegnabile": è un sottodominio, quindi un record DNS e non un dominio registrato | — | — |
+
+### Conclusioni
+- **`archive.fondazioneilmc.it` è servito dallo stesso host del sito di Medinetwork.** Il CNAME punta a `www.medinet.it`, che risolve su `178.18.246.63`, lo stesso IP di `medinet.it`. **[V]** È la prima evidenza tecnica diretta che collega l'archivio ILMC a Medinetwork.
+- Sullo stesso server girano verosimilmente sia il sito del produttore sia l'istanza ILMC, con instradamento per nome host (virtual host o reverse proxy). Potrebbe trattarsi di un'installazione multi-cliente. [I]
+- **`archivia.donnapaola.it` gira su un server diverso** (`161.97.161.90`, record A diretto, nessun CNAME verso Medinetwork). Il DNS del sottodominio è gestito su `dns.technorail.com`, cioè l'infrastruttura DNS di Aruba/Technorail. **[V]** Per DonnaPaola il legame con Medinetwork resta **non dimostrato**.
+- Gli IP `178.18.246.63` e `161.97.161.90` sembrano appartenere entrambi a blocchi del provider VPS Contabo. Se confermato, sarebbe lo stesso tipo di hosting: indizio compatibile con un unico fornitore, ma debole, perché Contabo è molto diffuso. [H] Va verificato con RDAP RIPE e PTR (§7).
+- La stessa coppia registrar/nameserver (Register.it) per `fondazioneilmc.it` e `lacasadelfuorilegge.it` **non** indica un fornitore comune: è il registrar più diffuso, e ciascun ente ha registrato il dominio a nome proprio. [I] La pista "Casa del Fuorilegge ↔ ILMC" non trova riscontro.
+
+---
+
 ## 1. Swagger/OpenAPI: risultato
 
 **Esito: nessuna documentazione Swagger/OpenAPI di Archiviat individuata in fonti pubbliche. [V]**
@@ -145,7 +174,8 @@ Nessuna evidenza a favore di .NET. Le librerie nominate nella richiesta sono un'
 
 | Criterio | `archive.fondazioneilmc.it` | `archivia.donnapaola.it` | Evidenza |
 |---|---|---|---|
-| Stesso prodotto | Non verificabile | Non verificabile | Nessuna fonte pubblica attribuisce né l'una né l'altra a Medinetwork/Archiviat. |
+| Stesso prodotto | **Ospitato da Medinetwork** (CNAME → `www.medinet.it`, IP `178.18.246.63`) [V] | Server distinto (`161.97.161.90`), nessun legame DNS con Medinetwork [V] | §0-bis. Stesso prodotto: non dimostrato. |
+| Stesso server | — | — | **No**: IP diversi [V] |
 | Stessa versione | Non verificabile | Non verificabile | — |
 | Stesse librerie | Non verificabile | Non verificabile | — |
 | Stessa struttura applicativa | Non verificabile | Non verificabile | — |
