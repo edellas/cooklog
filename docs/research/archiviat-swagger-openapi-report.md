@@ -93,7 +93,69 @@ Dati raccolti dall'utente con Google Public DNS (`dns.google`) e con il Web Whoi
 
 ---
 
+## 0-ter. Evidenze dal sorgente HTML delle due pagine di login (decisive)
+
+Sorgente HTML (`view-source:`) delle pagine pubbliche di login delle due installazioni, raccolto dall'utente il 01/12/2026. Le pagine sono state inviate nell'ordine richiesto: **A** = presumibilmente `archivia.donnapaola.it`, **B** = presumibilmente `archive.fondazioneilmc.it`. L'attribuzione va confermata, ma le conclusioni valgono per entrambe.
+
+### Identità del prodotto: **verificata**
+- Footer identico in A e B: `Powered by <a href="https://archiviat.com">Archiviat</a> © 2024-2026 <a title="Medinetwork Informatica s.r.l." href="https://www.medinet.it">Medinetwork</a>`. **[V]**
+- Nome interno dell'applicazione: **`Archivia`** (`Archivia.styles.css`, `Archivia v1.5.0`). "Archiviat" è il marchio commerciale. **[V]**
+- Sito del prodotto: **`https://archiviat.com`**. Non è indicizzato dai motori di ricerca e da qui non è raggiungibile. **[V]** per il link, contenuto sconosciuto.
+- **Stessa versione e stessa build** in A e B: `Archivia v1.5.0`, `Build: 20251112T170219`, cioè 12/11/2025 alle 17:02:19. **[V]**
+
+### Stack tecnico: **verificato**
+| Componente | Evidenza nel sorgente | Certezza |
+|---|---|---|
+| **ASP.NET Core, Blazor Web App (.NET 8 o successivo)** | `<script src="_framework/blazor.web.js">` (lo script unificato introdotto con .NET 8) | [V] |
+| **Modalità di rendering Interactive Server** (SignalR) | `<!--Blazor:{"type":"server","prerenderId":…}-->`, `<!--Blazor-Server-Component-State:…-->` | [V] |
+| **ASP.NET Core Identity** (template "Individual Accounts" di Blazor) | `form method="post" action="/Account/Login?ReturnUrl=%2F"`, campi `Input.Email`, `Input.Password`, `_handler=login`, link `Account/ResendEmailConfirmation` e `Account/ForgotPassword`, testo "Usa un account locale per entrare." (traduzione di "Use a local account to log in." del template Microsoft) | [V] |
+| **Antiforgery e Data Protection** | `__RequestVerificationToken` con prefisso `CfDJ8…` | [V] |
+| **DevExpress Blazor** (componenti UI commerciali) | `_content/DevExpress.Blazor/modules/dx-*.js`, `DevExpress.Blazor.Themes/bootstrap-external.bs5.min.css`, tag `<dxbl-drawer>`, `<dxbl-form-layout>`, ecc. | [V] |
+| Bootstrap 5, Font Awesome (classi `fa-solid`) | `css/bootstrap/bootstrap.css`, `bs5` | [V] |
+| CSS isolation di Blazor | attributi `b-xxxxxxxxxx`, `Archivia.styles.css` | [V] |
+
+### Librerie frontend e servizi esterni: **verificati** (caricati dalla pagina)
+| Libreria / servizio | URL | Uso probabile |
+|---|---|---|
+| **Vimeo Player API** | `https://player.vimeo.com/api/player.js` | **riproduzione video ospitati su Vimeo** [I] |
+| **Pannellum** | `/js/pannellum.js`, `css/pannellum.css` | visualizzatore di **panorami/foto a 360°** [I] |
+| **Leaflet 1.7.1** + **leaflet-omnivore 0.3.4** + **leaflet.fullscreen 1.6.0** | `unpkg.com/…` | **mappe** con dati georeferenziati; omnivore carica KML/GPX/CSV/WKT [I] |
+| **QRCode.js** | `/js/qrcode.js` | generazione di QR code, per esempio per schede o oggetti [I] |
+| **Google Analytics 4** | `googletagmanager.com/gtag/js?id=G-RPHT7RL3J4` | statistiche; **stesso ID di misurazione in A e B** [V] → proprietà GA probabilmente gestita dal fornitore [I] |
+| Google Fonts | EB Garamond, Montserrat | tipografia |
+| Script applicativo | `/js/app.js` | **da analizzare**: file statico pubblico, può contenere la logica per audio, video e PDF |
+
+Altri dettagli: `oncontextmenu="return false;"` disabilita il tasto destro (protezione dei contenuti lato client) [V]. Il codice GA legge `document.title` diviso da `|` in `page_title`, `content_group` e `content_type` [V].
+
+### Percorsi osservati (dal sorgente, non ipotizzati)
+| URL relativo | Metodo | Parametri | Note | Certezza |
+|---|---|---|---|---|
+| `/` | GET | — | porta al login (`ReturnUrl=%2F`): **tutto il sito richiede autenticazione** | [V] per il form, [I] per il redirect |
+| `/Account/Login?ReturnUrl=%2F` | POST | `Input.Email`, `Input.Password`, `__RequestVerificationToken`, `_handler=login` | form HTML di ASP.NET Core Identity, autenticazione via cookie [I] | [V] |
+| `/Account/ResendEmailConfirmation` | GET (link) | — | pagina Identity | [V] |
+| `/Account/ForgotPassword` | GET (link) | — | pagina Identity | [V] |
+| `/static-content?title=Terms&content=terms` | GET (link) | `title`, `content` | termini d'uso | [V] |
+| `/static-content?title=Privacy&content=privacy` | GET (link) | `title`, `content` | privacy | [V] |
+| `/_framework/blazor.web.js`, `/js/app.js`, `/js/qrcode.js`, `/js/pannellum.js`, `/images/logo.png` | GET | — | risorse statiche | [V] |
+
+Nella pagina **non c'è nessun link di registrazione** (`/Account/Register`): gli account sono creati dall'amministratore. [V] per l'assenza del link; l'esistenza della route non è verificata, né va verificata.
+
+### Differenze tra A e B
+- Hash diversi per `css/bootstrap/bootstrap.css`, `css/site.css` e `Archivia.styles.css`, nonostante versione e build identiche: **personalizzazione grafica per cliente** (tema e branding). [V] per gli hash, [I] per il motivo.
+- Prefissi diversi dei token Data Protection (`CfDJ8CR8tJKF…` contro `CfDJ8KW4YVe3…`): **chiavi crittografiche distinte**, quindi due istanze separate. È coerente con i due IP diversi (§0-bis). [V] token, [I] interpretazione.
+- Tutto il resto (librerie, versioni CDN, componenti DevExpress, GA ID, struttura) è identico. [V]
+
+---
+
 ## 1. Swagger/OpenAPI: risultato
+
+> **Aggiornamento dopo §0-ter: perché quasi certamente non esiste una documentazione Swagger.**
+> Archiviat è una **Blazor Web App in modalità Interactive Server**. In questa architettura l'interfaccia **non chiama API REST**: i componenti girano sul server e il browser riceve gli aggiornamenti del DOM su una **connessione SignalR persistente** (WebSocket, endpoint predefinito `/_blazor`). Il login è un **form HTML POST** di ASP.NET Core Identity. Il frontend non contiene quindi nessuna chiamata `fetch`/XHR verso `/api/…` da documentare, e un'applicazione così di norma non include Swashbuckle, NSwag o `Microsoft.AspNetCore.OpenApi`. [I forte: deriva dall'architettura verificata]
+> Restano due possibilità da non escludere:
+> 1. Endpoint HTTP dedicati ai **file multimediali** (download o streaming di audio, PDF e immagini), perché Blazor Server non trasferisce bene i binari su SignalR. Se esistono, si vedono in `/js/app.js` o nel traffico di rete di una sessione autenticata, e restano coperti dal cookie di autenticazione. [H]
+> 2. Un'eventuale API separata per integrazioni, di cui non c'è alcun indizio. [H]
+>
+> **Conclusione operativa:** cercare un percorso `/swagger` non ha basi. La documentazione delle interfacce, se esiste, è interna a Medinetwork.
 
 **Esito: nessuna documentazione Swagger/OpenAPI di Archiviat individuata in fonti pubbliche. [V]**
 
@@ -187,6 +249,12 @@ Nessuna evidenza a favore di .NET. Le librerie nominate nella richiesta sono un'
 ---
 
 ## 5. Gestione multimediale
+
+> **Aggiornamento dopo §0-ter** [V = libreria caricata dalla pagina; I = uso dedotto]
+> - **Video:** è caricata la Vimeo Player API → video ospitati su **Vimeo** e incorporati con il player ufficiale (streaming gestito da Vimeo). [V] libreria, [I] uso.
+> - **Foto 360°:** Pannellum → panorami equirettangolari. [V]/[I]
+> - **Mappe:** Leaflet + omnivore → oggetti georeferenziati, probabilmente con layer KML/GPX/CSV. [V]/[I]
+> - **Audio, PDF e immagini:** nessuna libreria specifica nella pagina di login (niente pdf.js, niente player audio dedicato). Verosimilmente si usano `<audio>`, `<img>` o `<iframe>`/`<embed>` nativi, serviti dal server dell'applicazione dopo l'autenticazione. [H] Da verificare in `/js/app.js`.
 
 | Aspetto | Stato | Note e fonte |
 |---|---|---|
