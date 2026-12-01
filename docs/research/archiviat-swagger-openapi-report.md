@@ -59,7 +59,14 @@ Dati raccolti dall'utente con Google Public DNS (`dns.google`) e con il Web Whoi
 - **`archive.fondazioneilmc.it` è servito dallo stesso host del sito di Medinetwork.** Il CNAME punta a `www.medinet.it`, che risolve su `178.18.246.63`, lo stesso IP di `medinet.it`. **[V]** È la prima evidenza tecnica diretta che collega l'archivio ILMC a Medinetwork.
 - Sullo stesso server girano verosimilmente sia il sito del produttore sia l'istanza ILMC, con instradamento per nome host (virtual host o reverse proxy). Potrebbe trattarsi di un'installazione multi-cliente. [I]
 - **`archivia.donnapaola.it` gira su un server diverso** (`161.97.161.90`, record A diretto, nessun CNAME verso Medinetwork). Il DNS del sottodominio è gestito su `dns.technorail.com`, cioè l'infrastruttura DNS di Aruba/Technorail. **[V]** Per DonnaPaola il legame con Medinetwork resta **non dimostrato**.
-- Gli IP `178.18.246.63` e `161.97.161.90` sembrano appartenere entrambi a blocchi del provider VPS Contabo. Se confermato, sarebbe lo stesso tipo di hosting: indizio compatibile con un unico fornitore, ma debole, perché Contabo è molto diffuso. [H] Va verificato con RDAP RIPE e PTR (§7).
+- **Hosting: entrambi su VPS Contabo GmbH (Monaco), su due macchine distinte.** [V]
+
+  | IP | PTR | Blocco RIPE (RDAP) |
+  |---|---|---|
+  | `178.18.246.63` (medinet.it + archive.fondazioneilmc.it) | `vmi1164213.contaboserver.net` | 178.18.240.0/21, `CONTABO`, ASSIGNED PA, DE |
+  | `161.97.161.90` (archivia.donnapaola.it) | `vmi2243434.contaboserver.net` | 161.97.160.0/20, `CONTABO` / Contabo GmbH, ASSIGNED PA, DE |
+
+  Lo stesso tipo di hosting è coerente con un unico fornitore, ma resta un indizio debole: Contabo è un provider VPS molto diffuso. [I] Il numero di VM più alto (`vmi2243434` contro `vmi1164213`) fa pensare che la VM di DonnaPaola sia stata creata dopo. [H] Il seriale SOA `2026060103` indica un'ultima modifica della zona DNS di `archivia.donnapaola.it` il 01/06/2026. [I]
 - La stessa coppia registrar/nameserver (Register.it) per `fondazioneilmc.it` e `lacasadelfuorilegge.it` **non** indica un fornitore comune: è il registrar più diffuso, e ciascun ente ha registrato il dominio a nome proprio. [I] La pista "Casa del Fuorilegge ↔ ILMC" non trova riscontro.
 
 ---
