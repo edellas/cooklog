@@ -147,6 +147,34 @@ Nella pagina **non c'è nessun link di registrazione** (`/Account/Register`): gl
 
 ---
 
+## 0-quater. Analisi di `/js/app.js` (file statico pubblico) e intestazioni HTTP
+
+Letto il 02/12/2026 da `archivia.donnapaola.it` e `archive.fondazioneilmc.it`. Il file è **pubblico** (nessuna autenticazione per i file statici). Non ho inviato richieste ad alcun endpoint applicativo: quanto segue viene dalla lettura del solo sorgente JS e dalle intestazioni delle risposte.
+
+### Intestazioni HTTP (verificato)
+- Entrambi gli host: `Server: Microsoft-IIS/10.0`, `Strict-Transport-Security: max-age=2592000`. `archive.fondazioneilmc.it` espone anche `X-Powered-By: ASP.NET`. **[V]** Conferma Windows Server + IIS 10 + ASP.NET, coerente con §0-ter.
+- `GET /` risponde **302 → `/Account/Login?ReturnUrl=%2F`**: l'intera app è dietro autenticazione. **[V]**
+- `/js/app.js` è **identico** (stesso SHA-256) sui due host, `Last-Modified: 10/11/2025`. **[V]** Stesso prodotto, stessa build (coerente con §0-ter).
+
+### `app.js`: funzioni e cosa rivelano (verificato dal sorgente)
+- **Player audio nativo** (`AudioPLayerInit`): usa un elemento HTML5 `<audio>` con UI personalizzata (play/pausa, volume, barra di avanzamento). L'audio è quindi riprodotto **nativamente dal browser**, non via servizio esterno. [V] funzione; [I] uso.
+- **Pannellum** (`pannellumViewer`): panorami 360° equirettangolari. [V]
+- **Visore immagini a schermo intero** (`openFullscreen`): API Fullscreen native su un `<img>`. [V]
+- **QR code per 2FA** (`create2FAQRCode`, parametro `uri`): l'app supporta l'**autenticazione a due fattori TOTP** (app authenticator). [V] → dettaglio utile: gli account possono avere 2FA.
+- **Mappe Leaflet + OpenStreetMap** (`openMap`): carica segnaposti da file **KML**. Centro mappa `[40.7774, 16.7651]` e "companyCenter" `[40.9432, 16.7606]`, coordinate dell'area **Altamura/Gravina (Murgia)**. [V]
+- **Interop C#** via `csharpContext.invokeMethodAsync('SaveNewHeight', …)`: conferma **Blazor Server** (chiamate .NET da JS sul circuito SignalR). [V]
+- **Editor di testo ricco** (`.ql-editor` = Quill, usato internamente da DevExpress HtmlEditor): c'è un back-office di redazione delle schede. [I]
+
+### Endpoint referenziato nel frontend pubblico (verificato come riferimento, NON testato)
+- Nel codice della mappa: `omnivore.kml('/api/image/download?path=maps/' + kmlFile + '.kml')`.
+  - **Endpoint:** `GET /api/image/download`
+  - **Parametro:** `path` (qui valorizzato come `maps/<nome>.kml`)
+  - **Fonte:** stringa letterale in `/js/app.js` (file pubblico). **[V] che è referenziato**; comportamento, risposta e controlli di accesso **non verificati di proposito**.
+  - È il percorso con cui l'app recupera i file (KML e, dal nome, probabilmente immagini e altri media): i contenuti sono serviti **dalla stessa applicazione** dietro il cookie di sessione, non da una CDN esterna (eccetto i video, su Vimeo). [I]
+- **Nota deontologica.** Un endpoint di download parametrico su `path` è esattamente il tipo di superficie che **non** va sondato senza autorizzazione del titolare: niente richieste con `path` arbitrari, niente prove di path traversal, niente tentativi di scaricare contenuti. Lo registro come dato di architettura e mi fermo qui. Una verifica del comportamento va chiesta a Medinetwork o fatta dal titolare (ILMC/DonnaPaola) su autorizzazione.
+
+---
+
 ## 1. Swagger/OpenAPI: risultato
 
 > **Aggiornamento dopo §0-ter: perché quasi certamente non esiste una documentazione Swagger.**
@@ -255,6 +283,13 @@ Nessuna evidenza a favore di .NET. Le librerie nominate nella richiesta sono un'
 > - **Foto 360°:** Pannellum → panorami equirettangolari. [V]/[I]
 > - **Mappe:** Leaflet + omnivore → oggetti georeferenziati, probabilmente con layer KML/GPX/CSV. [V]/[I]
 > - **Audio, PDF e immagini:** nessuna libreria specifica nella pagina di login (niente pdf.js, niente player audio dedicato). Verosimilmente si usano `<audio>`, `<img>` o `<iframe>`/`<embed>` nativi, serviti dal server dell'applicazione dopo l'autenticazione. [H] Da verificare in `/js/app.js`.
+>
+> **Aggiornamento dopo §0-quater (da `app.js`):**
+> - **Audio:** elemento HTML5 `<audio>` con player personalizzato (`AudioPLayerInit`). Riproduzione **nativa nel browser**, file servito dall'app. [V] funzione, [I] sorgente del file.
+> - **Immagini:** `<img>` con API Fullscreen native (`openFullscreen`). [V]
+> - **Mappe:** Leaflet + OpenStreetMap, segnaposti da file **KML** recuperati via `GET /api/image/download?path=maps/<nome>.kml`. [V]
+> - **Recupero file:** l'app usa un endpoint interno `/api/image/download?path=…` (stessa origine, dietro autenticazione) per i file; i **video** sono invece su **Vimeo**. [V] riferimento in `app.js`; comportamento non testato (vedi nota deontologica §0-quater).
+> - **PDF:** nessun visualizzatore PDF dedicato trovato nel JS pubblico. Resta da determinare. [H]
 
 | Aspetto | Stato | Note e fonte |
 |---|---|---|
