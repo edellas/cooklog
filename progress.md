@@ -29,5 +29,15 @@
 10. Segnalazione a parte (Elio Polacco, Ferrara 1958): resta nel CSV con prefisso «X» e nota «SEGNALAZIONE A PARTE», perché le colonne sono fisse.
 11. Nessuna ricerca web extra: le ultime ricerche di tutti i gruppi erano improduttive.
 
+## Fase 3 – Verifica ✅
+- Verificatore indipendente (agente `verificatore`, solo WebFetch e Read) → `verifica.md`.
+- Esito: **confermate** V01–V06, V08–V11 (catalogo S. Cecilia con data e luogo espliciti); **declassata** V13 (RAI 1965, solo data di trasmissione → bassa); **scartate** V07 (Heller, rito veneziano ashkenazita secondo il booklet del CD), V12 (YouTube Funaro, nessuna fonte per «5718»), X01 (Polacco a Ferrara, attribuito dall'UCEI a Bruno Polacco di Venezia).
+- Correzioni da applicare: V05 n.0563 «mancante al riscontro»; V10 senza n.054 (Kol beruè, preghiera quotidiana); V11 senza 140–143 (zemirot e canti della Haggadà, non tefillot); V06 = suono di shofar, non tefillà.
+
+## Decisioni prese (fase 3)
+12. WebFetch qui non risolveva il DNS degli archivi. Ho scaricato con curl le pagine da verificare in copie testuali non modificate (fuori dal repository, in scratchpad) e il verificatore le ha lette con Read, dopo aver provato WebFetch. Il suo perimetro di strumenti (WebFetch + Read) è rimasto invariato.
+13. Durante la verifica ho trovato l'inventario UCEI/IEMJ (raw_D §D5) e ho passato al verificatore la nuova voce V13 e la controprova su X01, invece di inserirle io direttamente.
+14. Il CSV contiene solo le voci confermate o declassate. Le voci scartate restano documentate in `verifica.md`.
+
 ## Resta da fare
-- Fase 3 (verifica indipendente), Fase 4 (consegna).
+- Fase 4 (consegna): risultati.csv, rifinitura di da_contattare.md, messaggio finale.
