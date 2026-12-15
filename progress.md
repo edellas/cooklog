@@ -12,5 +12,22 @@
 3. **Budget ricerche**: A 16, B 16, C 18, riserva ~10. Le aperture dirette di URL non contano come ricerche.
 4. **Verificatore**: definito in `.claude/agents/verificatore.md`. Se il tipo di agente non risulta registrato nella sessione in corso, uso un agente generico con lo stesso identico prompt e il vincolo di usare solo apertura pagine + lettura file.
 
+## Fase 2 – Ricerca ✅
+- `raw_A.md` (12 ricerche): 31 brani della **Raccolta 052 (Leo Levi)** di S. Cecilia, Roma 11/03/1956 (Nello Pavoncello: Selichot, RH/Kippur; Guido Heller: ciclo di Kippur, probabilmente rito veneziano ashkenazita) + shofar di Rosh Chodesh 30/08/1962.
+- `raw_B.md` (16 ricerche): nessun Kippur romano documentato in NLI/JMRC; segnala la raccolta Piattelli–Nataletti 1969 (fonte secondaria). Catalogo NLI bloccato da Cloudflare.
+- `raw_C.md` (14 ricerche): trovata nel catalogo di S. Cecilia la **Raccolta 122 (Nataletti–Piattelli, Roma 1969)**, 157 brani, con «Kol Nedarim» e «Yom Kippur – Selichah» del 16.04.1969; video YouTube Funaro con data dubbia.
+- `raw_D.md` (0 ricerche, solo aperture dirette): conferme da morasha.it (Pavoncello rav romano; Levi non registrò la liturgia ufficiale di Roma), Rai Teche e ASCER senza materiali online, contatti.
+- `voci_consolidate.md`: 12 voci + 1 segnalazione a parte, doppioni fusi.
+- **Ricerche web totali: 42/60.**
+
+## Decisioni prese (fase 2)
+5. Aggiunti 5 host all'ambiente di ricerca (www.teche.rai.it, romaebraica.it, morasha.it, www.iemj.org, online.fliphtml5.com) perché i siti reindirizzavano lì (approvato).
+6. **Granularità**: una riga per brano quando il catalogo nomina esplicitamente Kippur/RH/Selichot ed è plausibilmente rito romano. Una riga per gruppo di brani della stessa sessione per il resto (priorità 2, attribuzioni incerte, Heller).
+7. B01 (Piattelli–Nataletti) è fusa con C01/C02: è la stessa raccolta.
+8. CD Leo Levi tr.14/22 (C03) fusi con i brani di Heller (A19, A23/A24): stessa sessione dell'11/03/1956, stessa segnatura Y153.
+9. Scartati in consolidamento: B02/B03 (1954), Angelina Rocca (canti domestici, non tefillot), Y134 (1954), LP EDIPAN (1979), spartito 1967.
+10. Segnalazione a parte (Elio Polacco, Ferrara 1958): resta nel CSV con prefisso «X» e nota «SEGNALAZIONE A PARTE», perché le colonne sono fisse.
+11. Nessuna ricerca web extra: le ultime ricerche di tutti i gruppi erano improduttive.
+
 ## Resta da fare
-- Fase 2 (ricerca A/B/C), Fase 3 (verifica), Fase 4 (consegna).
+- Fase 3 (verifica indipendente), Fase 4 (consegna).
