@@ -39,5 +39,17 @@
 13. Durante la verifica ho trovato l'inventario UCEI/IEMJ (raw_D §D5) e ho passato al verificatore la nuova voce V13 e la controprova su X01, invece di inserirle io direttamente.
 14. Il CSV contiene solo le voci confermate o declassate. Le voci scartate restano documentate in `verifica.md`.
 
-## Resta da fare
-- Fase 4 (consegna): risultati.csv, rifinitura di da_contattare.md, messaggio finale.
+## Fase 4 – Consegna ✅
+- `risultati.csv`: 11 voci (alta 10, media 0, bassa 1), ordinate per affidabilità e poi per data. Gli id mantengono la numerazione di `voci_consolidate.md`: mancano V07, V12 e X01, che sono state scartate (motivi in `verifica.md`).
+- `da_contattare.md`: 8 enti con contatto e bozza di email in italiano (S. Cecilia, Rai Teche, ASCER, UCEI/IEMJ, JMRC, NLI, ICBSA, IBIMUS), più persone da raggiungere e cataloghi da consultare a mano.
+- Ricerche web totali: **42/60**.
+
+## Decisioni prese (fase 4)
+15. Nel CSV, «accesso» = «in sede» per S. Cecilia (online c'è solo un estratto di 40''), «su richiesta» per la RAI.
+16. Date in formato ISO (AAAA-MM-GG). Le voci di gruppo riportano le date per sottogruppo.
+17. Nessuna voce «media»: le fonti secondarie (Troìa/JMRC) sono state superate dal catalogo d'archivio, che dà data e luogo espliciti.
+
+## Cosa resta (fuori dal perimetro di questa sessione)
+- Ascolto in sede dei brani di S. Cecilia per confermare il rito romano (Pavoncello) e la collocazione liturgica (Raccolta 122, nn.037–073 e 112–127).
+- Risposte di Rai Teche (V13) e di NLI (nastri Levi «Y» romani dopo il 1954).
+- Discogs, WorldCat e OPAC SBN da interrogare a mano nel browser.

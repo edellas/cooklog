@@ -28,7 +28,8 @@ Periodo di riferimento per tutte le richieste: registrazioni effettuate **tra il
 > 1. le modalità e i tempi per l'ascolto integrale in sede di questi brani;
 > 2. se esiste documentazione di accompagnamento (schede di rilevamento, quaderni di campo, la «Doc. RAI» citata nelle note di catalogo) che indichi il luogo preciso delle sessioni, il supporto originale e il rito eseguito;
 > 3. per la Raccolta 122, l'identificazione degli esecutori indicati come «voce maschile» e la collocazione liturgica dei brani (quali appartengono a Rosh ha-Shanà, Kippur, Selichot e Neilà);
-> 4. le condizioni per un'eventuale copia di studio.
+> 4. lo stato del brano n. 0563 della Raccolta 052, indicato come «mancante al momento del riscontro», e l'esecutore del brano n. 1092;
+> 5. le condizioni per un'eventuale copia di studio.
 >
 > Ringrazio in anticipo per l'attenzione e resto a disposizione per ogni chiarimento.
 >
